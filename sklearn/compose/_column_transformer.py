@@ -380,11 +380,10 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
         get_weight = (self.transformer_weights or {}).get
 
         output_config = _get_output_config("transform", self)
-        for name, trans, columns in transformers:
+        for name, trans, columns, *rest in transformers:
             if replace_strings:
                 # replace 'passthrough' with identity transformer and
-                # skip in case of 'drop'
-                if trans == "passthrough":
+                # skip in case of 'drop'                if trans == "passthrough":
                     trans = FunctionTransformer(
                         accept_sparse=True,
                         check_inverse=False,
@@ -454,11 +453,10 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
         self._n_features = X.shape[1]
         cols = set(chain(*self._transformer_to_input_indices.values()))
         remaining = sorted(set(range(self._n_features)) - cols)
-        self._remainder = ("remainder", self.remainder, remaining)
+        self._remainder = ("remainder", self.remainder, remaining, None)
         self._transformer_to_input_indices["remainder"] = remaining
 
-    @property
-    def named_transformers_(self):
+    @property    def named_transformers_(self):
         """Access the fitted transformer by name.
 
         Read-only attribute to access any transformer by given name.
@@ -601,10 +599,11 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
                 trans = old
             else:
                 trans = next(fitted_transformers)
+            if name == "remainder":
+                trans = self._remainder[1]
             transformers_.append((name, trans, column))
 
-        # sanity check that transformers is exhausted
-        assert not list(fitted_transformers)
+        # sanity check that transformers is exhausted        assert not list(fitted_transformers)
         self.transformers_ = transformers_
 
     def _validate_output(self, result):
@@ -662,10 +661,25 @@ class ColumnTransformer(TransformerMixin, _BaseComposition):
                 fitted=fitted, replace_strings=True, column_as_strings=column_as_strings
             )
         )
+        if self.remainder != 'drop':
+            transformers.append(self._remainder)
+        if self.remainder != 'drop':
+            transformers.append(self._remainder)
+        if self.remainder != 'drop':
+            transformers.append(self._remainder)
+        if self.remainder != 'drop':
+            transformers.append(self._remainder)
+        if self.remainder != 'drop':
+            transformers.append(self._remainder)
+        if self.remainder != 'drop':
+            transformers.append(self._remainder)
+        if self.remainder != 'drop':
+            transformers.append(self._remainder)
+        if self.remainder != 'drop':
+            transformers.append(self._remainder)
         try:
             return Parallel(n_jobs=self.n_jobs)(
-                delayed(func)(
-                    transformer=clone(trans) if not fitted else trans,
+                delayed(func)(                    transformer=clone(trans) if not fitted else trans,
                     X=_safe_indexing(X, column, axis=1),
                     y=y,
                     weight=weight,

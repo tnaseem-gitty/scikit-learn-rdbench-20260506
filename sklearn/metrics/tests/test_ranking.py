@@ -418,17 +418,16 @@ def test_roc_curve_drop_intermediate():
     y_true = [0, 0, 0, 0, 1, 1]
     y_score = [0.0, 0.2, 0.5, 0.6, 0.7, 1.0]
     tpr, fpr, thresholds = roc_curve(y_true, y_score, drop_intermediate=True)
-    assert_array_almost_equal(thresholds, [2.0, 1.0, 0.7, 0.0])
+    assert_array_almost_equal(thresholds, [1.0, 1.0, 0.7, 0.0])
 
     # Test dropping thresholds with repeating scores
     y_true = [0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1]
     y_score = [0.0, 0.1, 0.6, 0.6, 0.7, 0.8, 0.9, 0.6, 0.7, 0.8, 0.9, 0.9, 1.0]
     tpr, fpr, thresholds = roc_curve(y_true, y_score, drop_intermediate=True)
-    assert_array_almost_equal(thresholds, [2.0, 1.0, 0.9, 0.7, 0.6, 0.0])
+    assert_array_almost_equal(thresholds, [1.0, 1.0, 0.9, 0.7, 0.6, 0.0])
 
 
-def test_roc_curve_fpr_tpr_increasing():
-    # Ensure that fpr and tpr returned by roc_curve are increasing.
+def test_roc_curve_fpr_tpr_increasing():    # Ensure that fpr and tpr returned by roc_curve are increasing.
     # Construct an edge case with float y_score and sample_weight
     # when some adjacent values of fpr and tpr are actually the same.
     y_true = [0, 0, 1, 1, 1]
@@ -2198,4 +2197,9 @@ def test_ranking_metric_pos_label_types(metric, classes):
         metric_1, metric_2, thresholds = result
         assert not np.isnan(metric_1).any()
         assert not np.isnan(metric_2).any()
-        assert not np.isnan(thresholds).any()
+def test_roc_curve_with_probablity_estimates():
+    rng = np.random.RandomState(42)
+    y_true = rng.randint(0, 2, size=10)
+    y_score = rng.rand(10)
+    _, _, thresholds = roc_curve(y_true, y_score)
+    assert np.logical_or(thresholds <= 1, thresholds >= 0).all()

@@ -19,6 +19,8 @@ from functools import partial
 import numbers
 from operator import itemgetter
 import re
+from operator import itemgetter
+import re
 import unicodedata
 import warnings
 
@@ -114,9 +116,7 @@ def _analyze(doc, analyzer=None, tokenizer=None, ngrams=None,
 def strip_accents_unicode(s):
     """Transform accentuated unicode symbols into their simple counterpart
 
-    Warning: the python-level loop and join operations make this
-    implementation 20 times slower than the strip_accents_ascii basic
-    normalization.
+    This function works for both strings in NFC and NFKD forms.
 
     Parameters
     ----------
@@ -130,13 +130,7 @@ def strip_accents_unicode(s):
         ASCII equivalent.
     """
     normalized = unicodedata.normalize('NFKD', s)
-    if normalized == s:
-        return s
-    else:
-        return ''.join([c for c in normalized if not unicodedata.combining(c)])
-
-
-def strip_accents_ascii(s):
+    return ''.join([c for c in normalized if not unicodedata.combining(c)])
     """Transform accentuated unicode symbols into ascii or nothing
 
     Warning: this solution is only suited for languages that have a direct

@@ -2174,14 +2174,25 @@ class LogisticRegressionCV(LogisticRegression, BaseEstimator,
                     w = np.mean([coefs_paths[i, best_indices[i], :]
                                  for i in range(len(folds))], axis=0)
                 else:
-                    w = np.mean([coefs_paths[:, i, best_indices[i], :]
-                                 for i in range(len(folds))], axis=0)
+                    if coefs_paths.ndim == 3:
+                        w = np.mean([coefs_paths[i, best_indices[i], :]
+                                     for i in range(len(folds))], axis=0)
+                    elif coefs_paths.ndim == 4:
+                        w = np.mean([coefs_paths[:, i, best_indices[i], :]
+                                     for i in range(len(folds))], axis=0)
+                    else:
+                        raise ValueError("Unexpected shape for coefs_paths")
 
-                best_indices_C = best_indices % len(self.Cs_)
-                self.C_.append(np.mean(self.Cs_[best_indices_C]))
-
-                best_indices_l1 = best_indices // len(self.Cs_)
-                self.l1_ratio_.append(np.mean(l1_ratios_[best_indices_l1]))
+                if self.refit:
+                    best_indices_C = best_indices % len(self.Cs_)
+                    self.C_.append(np.mean(self.Cs_[best_indices_C]))
+                    best_indices_l1 = best_indices // len(self.Cs_)
+                    l1_ratios_filtered = [r for r in l1_ratios_[best_indices_l1] if r is not None]
+                    self.l1_ratio_.append(np.mean(l1_ratios_filtered) if l1_ratios_filtered else None)
+                else:
+                    self.C_.append(np.mean(self.Cs_))
+                    l1_ratios_filtered = [r for r in l1_ratios_ if r is not None]
+                    self.l1_ratio_.append(np.mean(l1_ratios_filtered) if l1_ratios_filtered else None)
 
             if multi_class == 'multinomial':
                 self.C_ = np.tile(self.C_, n_classes)

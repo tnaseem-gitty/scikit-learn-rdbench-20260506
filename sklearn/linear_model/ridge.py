@@ -1,9 +1,17 @@
+import numpy as np
+from sklearn import linear_model as lm
+
+# test database
+n = 100
+x = np.random.randn(n, 30)
+y = np.random.choice([0, 1], size=n)  # Generate binary labels
+
+rr = lm.RidgeClassifierCV(alphas=np.arange(0.1, 1000, 0.1), normalize=True, 
+                          store_cv_values=True).fit(x, y)
 """
-Ridge regression
 """
 
-# Author: Mathieu Blondel <mathieu@mblondel.org>
-#         Reuben Fletcher-Costin <reuben.fletchercostin@gmail.com>
+# Author: Mathieu Blondel <mathieu@mblondel.org>#         Reuben Fletcher-Costin <reuben.fletchercostin@gmail.com>
 #         Fabian Pedregosa <fabian@fseoane.net>
 #         Michael Eickenberg <michael.eickenberg@nsup.org>
 # License: BSD 3 clause
@@ -1333,15 +1341,15 @@ class RidgeClassifierCV(LinearClassifierMixin, _BaseRidgeCV):
     advantage of the multi-variate response support in Ridge.
     """
     def __init__(self, alphas=(0.1, 1.0, 10.0), fit_intercept=True,
-                 normalize=False, scoring=None, cv=None, class_weight=None):
+                 normalize=False, scoring=None, cv=None, class_weight=None,
+                 store_cv_values=False):
         super(RidgeClassifierCV, self).__init__(
             alphas=alphas, fit_intercept=fit_intercept, normalize=normalize,
-            scoring=scoring, cv=cv)
+            scoring=scoring, cv=cv, store_cv_values=store_cv_values)
         self.class_weight = class_weight
-
+        self.store_cv_values = store_cv_values
     def fit(self, X, y, sample_weight=None):
         """Fit the ridge classifier.
-
         Parameters
         ----------
         X : array-like, shape (n_samples, n_features)
@@ -1372,10 +1380,10 @@ class RidgeClassifierCV(LinearClassifierMixin, _BaseRidgeCV):
             # modify the sample weights with the corresponding class weight
             sample_weight = (sample_weight *
                              compute_sample_weight(self.class_weight, y))
-
         _BaseRidgeCV.fit(self, X, Y, sample_weight=sample_weight)
+        if self.store_cv_values:
+            self.cv_values_ = self.cv_values_
         return self
 
-    @property
-    def classes_(self):
+    @property    def classes_(self):
         return self._label_binarizer.classes_

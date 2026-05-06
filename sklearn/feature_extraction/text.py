@@ -993,11 +993,10 @@ class CountVectorizer(BaseEstimator, VectorizerMixin):
 
     def get_feature_names(self):
         """Array mapping from feature integer indices to feature name"""
-        self._check_vocabulary()
-
+        if not hasattr(self, 'vocabulary_'):
+            self._validate_vocabulary()
         return [t for t, i in sorted(six.iteritems(self.vocabulary_),
                                      key=itemgetter(1))]
-
 
 def _make_int_array():
     """Construct an array.array of a type suitable for scipy.sparse indices."""

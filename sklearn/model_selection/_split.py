@@ -1215,11 +1215,12 @@ class RepeatedKFold(_RepeatedSplits):
     def __init__(self, n_splits=5, n_repeats=10, random_state=None):
         super().__init__(
             KFold, n_repeats, random_state, n_splits=n_splits)
-
-
+    def __repr__(self):
+        return f"{self.__class__.__name__}(n_splits={self.cvargs['n_splits']}, n_repeats={self.n_repeats}, random_state={self.random_state})"
+    def __repr__(self):
+        return f"{self.__class__.__name__}(n_splits={self.cvargs['n_splits']}, n_repeats={self.n_repeats}, random_state={self.random_state})"
 class RepeatedStratifiedKFold(_RepeatedSplits):
     """Repeated Stratified K-Fold cross validator.
-
     Repeats Stratified K-Fold n times with different randomization in each
     repetition.
 
@@ -1267,17 +1268,64 @@ class RepeatedStratifiedKFold(_RepeatedSplits):
     """
     def __init__(self, n_splits=5, n_repeats=10, random_state=None):
         super().__init__(
-            StratifiedKFold, n_repeats, random_state, n_splits=n_splits)
+        )
+        
+    def __repr__(self):
+        return f"{self.__class__.__name__}(n_splits={self.cvargs['n_splits']}, n_repeats={self.n_repeats}, random_state={self.random_state})"
+        
+        )
+        
+    def __repr__(self):
+        return f"{self.__class__.__name__}(n_splits={self.cvargs['n_splits']}, n_repeats={self.n_repeats}, random_state={self.random_state})"
 
+        Yields
+        ------
+        train : ndarray
+            The training set indices for that split.
 
-class BaseShuffleSplit(metaclass=ABCMeta):
-    """Base class for ShuffleSplit and StratifiedShuffleSplit"""
+        test : ndarray
+            The testing set indices for that split.
 
-    def __init__(self, n_splits=10, test_size=None, train_size=None,
+        Notes
+        -----
+        Randomized CV splitters may return different results for each call of
+        split. You can make the results identical by setting ``random_state``
+        to an integer.
+        """
+        X, y, groups = indexable(X, y, groups)
+        for train, test in self._iter_indices(X, y, groups):
+            yield train, test
+
+    @abstractmethod
+    def _iter_indices(self, X, y=None, groups=None):
+        """Generate (train, test) indices"""
+
+    def get_n_splits(self, X=None, y=None, groups=None):
+        """Returns the number of splitting iterations in the cross-validator
+
+        Parameters
+        ----------
+        X : object
+            Always ignored, exists for compatibility.
+
+        y : object
+            Always ignored, exists for compatibility.
+
+        groups : object
+            Always ignored, exists for compatibility.
+
+        Returns
+        -------
+        n_splits : int
+            Returns the number of splitting iterations in the cross-validator.
+        """
+        return self.n_splits
+
+    def __repr__(self):
+        return _build_repr(self)
                  random_state=None):
         self.n_splits = n_splits
-        self.test_size = test_size
-        self.train_size = train_size
+        self.test_size = test_size        self.train_size = train_size
         self.random_state = random_state
         self._default_test_size = 0.1
 

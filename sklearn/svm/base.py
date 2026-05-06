@@ -287,15 +287,17 @@ class BaseLibSVM(BaseEstimator, metaclass=ABCMeta):
         n_SV = self.support_vectors_.shape[0]
 
         dual_coef_indices = np.tile(np.arange(n_SV), n_class)
-        dual_coef_indptr = np.arange(0, dual_coef_indices.size + 1,
-                                     dual_coef_indices.size / n_class)
+        if n_class == 0 or dual_coef_indices.size == 0:
+            dual_coef_indptr = np.array([0, 0])
+        else:
+            dual_coef_indptr = np.arange(0, dual_coef_indices.size + 1,
+                                         dual_coef_indices.size / n_class)
         self.dual_coef_ = sp.csr_matrix(
             (dual_coef_data, dual_coef_indices, dual_coef_indptr),
-            (n_class, n_SV))
+            shape=(n_class, n_SV))
 
     def predict(self, X):
         """Perform regression on samples in X.
-
         For an one-class model, +1 (inlier) or -1 (outlier) is returned.
 
         Parameters

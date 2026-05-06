@@ -130,14 +130,10 @@ def strip_accents_unicode(s):
         ASCII equivalent.
     """
     normalized = unicodedata.normalize('NFKD', s)
-    if normalized == s:
-        return s
-    else:
-        return ''.join([c for c in normalized if not unicodedata.combining(c)])
+    return ''.join([c for c in normalized if not unicodedata.combining(c)])
 
 
-def strip_accents_ascii(s):
-    """Transform accentuated unicode symbols into ascii or nothing
+def strip_accents_ascii(s):    """Transform accentuated unicode symbols into ascii or nothing
 
     Warning: this solution is only suited for languages that have a direct
     transliteration to ASCII symbols.

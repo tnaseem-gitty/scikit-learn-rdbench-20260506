@@ -48,10 +48,10 @@ def _get_deps_info():
         "Cython",
         "pandas",
         "matplotlib",
+        "joblib",
     ]
 
-    def get_version(module):
-        return module.__version__
+    def get_version(module):        return module.__version__
 
     deps_info = {}
 

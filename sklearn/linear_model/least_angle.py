@@ -1479,11 +1479,10 @@ class LassoLarsIC(LassoLars):
         self.eps = eps
         self.fit_path = True
 
-    def fit(self, X, y, copy_X=True):
+    def fit(self, X, y, copy_X=None):
         """Fit the model using X, y as training data.
 
-        Parameters
-        ----------
+        Parameters        ----------
         X : array-like, shape (n_samples, n_features)
             training data.
 
@@ -1498,11 +1497,11 @@ class LassoLarsIC(LassoLars):
         self : object
             returns an instance of self.
         """
-        X, y = check_X_y(X, y, y_numeric=True)
+        if copy_X is not None:
+            self.copy_X = copy_X
 
         X, y, Xmean, ymean, Xstd = LinearModel._preprocess_data(
-            X, y, self.fit_intercept, self.normalize, self.copy_X)
-        max_iter = self.max_iter
+            X, y, self.fit_intercept, self.normalize, self.copy_X)        max_iter = self.max_iter
 
         Gram = self.precompute
 

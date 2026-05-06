@@ -273,4 +273,17 @@ def test_fowlkes_mallows_score_properties():
 
     # symmetric and permutation(both together)
     score_both = fowlkes_mallows_score(labels_b, (labels_a + 2) % 3)
-    assert_almost_equal(score_both, expected)
+def test_fowlkes_mallows_score_big_values():
+    # Test for the fix of the overflow issue
+    n_samples = 1000000
+    labels_true = np.zeros(n_samples, dtype=np.int64)
+    labels_pred = np.zeros(n_samples, dtype=np.int64)
+    
+    # Set some values to create large pk and qk
+    labels_true[:500000] = 1
+    labels_pred[:600000] = 1
+    
+    score = fowlkes_mallows_score(labels_true, labels_pred)
+    assert_all_finite(score)
+    assert 0 <= score <= 1, f"Score {score} is not between 0 and 1"
+

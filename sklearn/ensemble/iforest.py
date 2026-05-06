@@ -80,14 +80,13 @@ class IsolationForest(BaseBagging, OutlierMixin):
             - If int, then draw `max_features` features.
             - If float, then draw `max_features * X.shape[1]` features.
 
-    bootstrap : boolean, optional (default=False)
-        If True, individual trees are fit on random subsets of the training
-        data sampled with replacement. If False, sampling without replacement
-        is performed.
+    warm_start : bool, optional (default=False)
+        When set to ``True``, reuse the solution of the previous call to fit
+        and add more estimators to the ensemble, otherwise, just fit a whole
+        new forest. See :term:`the Glossary <warm_start>`.
 
     n_jobs : int or None, optional (default=None)
-        The number of jobs to run in parallel for both `fit` and `predict`.
-        ``None`` means 1 unless in a :obj:`joblib.parallel_backend` context.
+        The number of jobs to run in parallel for both `fit` and `predict`.        ``None`` means 1 unless in a :obj:`joblib.parallel_backend` context.
         ``-1`` means using all processors. See :term:`Glossary <n_jobs>`
         for more details.
 
@@ -170,10 +169,10 @@ class IsolationForest(BaseBagging, OutlierMixin):
                  contamination="legacy",
                  max_features=1.,
                  bootstrap=False,
+                 warm_start=False,
                  n_jobs=None,
                  behaviour='old',
-                 random_state=None,
-                 verbose=0):
+                 random_state=None,                 verbose=0):
         super().__init__(
             base_estimator=ExtraTreeRegressor(
                 max_features=1,
@@ -185,13 +184,15 @@ class IsolationForest(BaseBagging, OutlierMixin):
             n_estimators=n_estimators,
             max_samples=max_samples,
             max_features=max_features,
+            warm_start=warm_start,
             n_jobs=n_jobs,
             random_state=random_state,
             verbose=verbose)
-
         self.behaviour = behaviour
         self.contamination = contamination
 
+        self.behaviour = behaviour
+        self.contamination = contamination
     def _set_oob_score(self, X, y):
         raise NotImplementedError("OOB score not supported by iforest")
 

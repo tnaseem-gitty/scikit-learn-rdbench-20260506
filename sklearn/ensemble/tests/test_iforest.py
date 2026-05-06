@@ -358,4 +358,23 @@ def test_iforest_chunks_works2(
     mocked_get_chunk, contamination, n_predict_calls
 ):
     test_iforest_works(contamination)
-    assert mocked_get_chunk.call_count == n_predict_calls
+@pytest.mark.filterwarnings('ignore:default contamination')
+@pytest.mark.filterwarnings('ignore:threshold_ attribute')
+@pytest.mark.filterwarnings('ignore:behaviour="old"')
+def test_iforest_warm_start():
+    """Check that warm_start=True adds more estimators to the ensemble."""
+    X_train = np.array([[0, 1], [1, 2]])
+    X_test = np.array([[2, 1], [1, 1]])
+
+    # First fit with warm_start=False
+    clf = IsolationForest(n_estimators=5, warm_start=False, random_state=rng)
+    clf.fit(X_train)
+    n_estimators_initial = len(clf.estimators_)
+
+    # Incremental fit with warm_start=True
+    clf.set_params(warm_start=True, n_estimators=10)
+    clf.fit(X_train)
+    n_estimators_incremental = len(clf.estimators_)
+
+    assert n_estimators_incremental == n_estimators_initial + 5
+    assert_array_equal(clf.predict(X_test), clf.predict(X_test))

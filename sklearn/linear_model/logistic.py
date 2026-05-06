@@ -916,11 +916,11 @@ def _log_reg_scoring_path(X, y, train, test, pos_class=None, Cs=10,
     coefs, Cs, n_iter = logistic_regression_path(
         X_train, y_train, Cs=Cs, fit_intercept=fit_intercept,
         solver=solver, max_iter=max_iter, class_weight=class_weight,
-        pos_class=pos_class, multi_class=multi_class,
+        pos_class=pos_class,
+        multi_class=multi_class,
         tol=tol, verbose=verbose, dual=dual, penalty=penalty,
         intercept_scaling=intercept_scaling, random_state=random_state,
-        check_input=False, max_squared_sum=max_squared_sum,
-        sample_weight=sample_weight)
+        check_input=False, max_squared_sum=max_squared_sum,        sample_weight=sample_weight)
 
     log_reg = LogisticRegression(fit_intercept=fit_intercept)
 

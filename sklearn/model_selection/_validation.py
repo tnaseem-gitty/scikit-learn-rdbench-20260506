@@ -1943,9 +1943,10 @@ def _aggregate_score_dicts(scores):
     {'a': array([1, 2, 3, 10]),
      'b': array([10, 2, 3, 10])}
     """
+    if not scores:
+        raise ValueError("The 'scores' list is empty. Ensure that the cross-validation splits are correct.")
     return {
         key: np.asarray([score[key] for score in scores])
-        if isinstance(scores[0][key], numbers.Number)
-        else [score[key] for score in scores]
+        if isinstance(scores[0][key], numbers.Number)        else [score[key] for score in scores]
         for key in scores[0]
     }

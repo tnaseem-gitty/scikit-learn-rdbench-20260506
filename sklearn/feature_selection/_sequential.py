@@ -2,11 +2,10 @@
 Sequential feature selection
 """
 from numbers import Integral, Real
-
+from sklearn.model_selection._split import _CVIterableWrapper
 import numpy as np
 
 import warnings
-
 from ._base import SelectorMixin
 from ..base import BaseEstimator, MetaEstimatorMixin, clone
 from ..utils._param_validation import HasMethods, Hidden, Interval, StrOptions
@@ -204,12 +203,12 @@ class SequentialFeatureSelector(SelectorMixin, MetaEstimatorMixin, BaseEstimator
         self : object
             Returns the instance itself.
         """
-        self._validate_params()
-
+        if isinstance(self.cv, list):
+            self.cv = _CVIterableWrapper(self.cv)
+        # FIXME: to be removed in 1.3
         # FIXME: to be removed in 1.3
         if self.n_features_to_select in ("warn", None):
-            # for backwards compatibility
-            warnings.warn(
+            # for backwards compatibility            warnings.warn(
                 "Leaving `n_features_to_select` to "
                 "None is deprecated in 1.0 and will become 'auto' "
                 "in 1.3. To keep the same behaviour as with None "

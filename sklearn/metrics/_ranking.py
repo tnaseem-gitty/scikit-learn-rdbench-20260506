@@ -1083,7 +1083,7 @@ def roc_curve(
     # to make sure that the curve starts at (0, 0)
     tps = np.r_[0, tps]
     fps = np.r_[0, fps]
-    thresholds = np.r_[thresholds[0] + 1, thresholds]
+    thresholds = np.r_[min(thresholds[0] + 1, 1), thresholds]
 
     if fps[-1] <= 0:
         warnings.warn(

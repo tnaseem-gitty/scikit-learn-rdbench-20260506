@@ -2199,3 +2199,11 @@ def test_ranking_metric_pos_label_types(metric, classes):
         assert not np.isnan(metric_1).any()
         assert not np.isnan(metric_2).any()
         assert not np.isnan(thresholds).any()
+
+def test_roc_curve_with_probability_estimates():
+    rng = np.random.RandomState(42)
+    y_true = rng.randint(0, 2, size=10)
+    y_score = rng.rand(10)
+    _, _, thresholds = roc_curve(y_true, y_score)
+    assert np.all(np.logical_or(thresholds <= 1, thresholds >= 0))
+    assert thresholds.max() <= 1, f"Max threshold {thresholds.max()} exceeds 1"

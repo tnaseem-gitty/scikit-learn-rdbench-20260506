@@ -2174,18 +2174,19 @@ class LogisticRegressionCV(LogisticRegression, BaseEstimator,
                     w = np.mean([coefs_paths[i, best_indices[i], :]
                                  for i in range(len(folds))], axis=0)
                 else:
-                    w = np.mean([coefs_paths[:, i, best_indices[i], :]
-                                 for i in range(len(folds))], axis=0)
-
+                    w = np.mean([coefs_paths[:, i, best_indices[i] % coefs_paths.shape[2]] for i in range(len(folds))], axis=0)
                 best_indices_C = best_indices % len(self.Cs_)
                 self.C_.append(np.mean(self.Cs_[best_indices_C]))
 
                 best_indices_l1 = best_indices // len(self.Cs_)
-                self.l1_ratio_.append(np.mean(l1_ratios_[best_indices_l1]))
+                valid_l1_ratios = [l1_ratios_[i] for i in best_indices_l1 if l1_ratios_[i] is not None]
+                if valid_l1_ratios:
+                    self.l1_ratio_.append(np.mean(valid_l1_ratios))
+                else:
+                    self.l1_ratio_.append(None)
 
             if multi_class == 'multinomial':
-                self.C_ = np.tile(self.C_, n_classes)
-                self.l1_ratio_ = np.tile(self.l1_ratio_, n_classes)
+                self.C_ = np.tile(self.C_, n_classes)                self.l1_ratio_ = np.tile(self.l1_ratio_, n_classes)
                 self.coef_ = w[:, :X.shape[1]]
                 if self.fit_intercept:
                     self.intercept_ = w[:, -1]

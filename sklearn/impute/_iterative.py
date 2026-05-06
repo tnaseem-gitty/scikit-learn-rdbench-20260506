@@ -99,9 +99,18 @@ class IterativeImputer(_BaseImputer):
         where `X_t` is `X` at iteration `t`. Note that early stopping is only
         applied if `sample_posterior=False`.
 
+    initial_strategy : str, default='mean'
+        Which strategy to use to initialize the missing values. Same as the
+        `strategy` parameter in :class:`~sklearn.impute.SimpleImputer`.
+
+    fill_value : scalar, default=None
+        When `initial_strategy="constant"`, `fill_value` is used to replace
+        all occurrences of `missing_values`. If left to the default, `fill_value`
+        will be 0 when imputing numerical data and "missing_value" for strings
+        or object data types.
+
     tol : float, default=1e-3
         Tolerance of the stopping condition.
-
     n_nearest_features : int, default=None
         Number of other features to use to estimate the missing values of
         each feature column. Nearness between features is measured using
@@ -117,22 +126,31 @@ class IterativeImputer(_BaseImputer):
         Which strategy to use to initialize the missing values. Same as the
         `strategy` parameter in :class:`~sklearn.impute.SimpleImputer`.
 
-    imputation_order : {'ascending', 'descending', 'roman', 'arabic', \
-            'random'}, default='ascending'
-        The order in which the features will be imputed. Possible values:
-
-        - `'ascending'`: From features with fewest missing values to most.
-        - `'descending'`: From features with most missing values to fewest.
-        - `'roman'`: Left to right.
-        - `'arabic'`: Right to left.
-        - `'random'`: A random order for each round.
-
-    skip_complete : bool, default=False
-        If `True` then features with missing values during :meth:`transform`
+    def __init__(self, estimator=None, missing_values=np.nan, sample_posterior=False,
+                 max_iter=10, tol=1e-3, n_nearest_features=None, initial_strategy="mean",
+                 imputation_order='ascending', skip_complete=False, min_value=None,
+                 max_value=None, verbose=0, random_state=None, add_indicator=False,
+                 fill_value=None):
+        super().__init__(
+            missing_values=missing_values, add_indicator=add_indicator, fill_value=fill_value
+        )
+        self.estimator = estimator
+        self.sample_posterior = sample_posterior
+        self.max_iter = max_iter
+        self.tol = tol
+        self.n_nearest_features = n_nearest_features
+        self.initial_strategy = initial_strategy
+        self.imputation_order = imputation_order
+        self.skip_complete = skip_complete
+        self.min_value = min_value
+        self.max_value = max_value
+        self.verbose = verbose
+        self.random_state = random_state
+        self.fill_value = fill_value
+        print(f"Initialized IterativeImputer with fill_value={self.fill_value}")
         which did not have any missing values during :meth:`fit` will be
         imputed with the initial imputation method only. Set to `True` if you
-        have many features with no missing values at both :meth:`fit` and
-        :meth:`transform` time to save compute.
+        have many features with no missing values at both :meth:`fit` and        :meth:`transform` time to save compute.
 
     min_value : float or array-like of shape (n_features,), default=-np.inf
         Minimum possible imputed value. Broadcast to shape `(n_features,)` if
@@ -613,10 +631,10 @@ class IterativeImputer(_BaseImputer):
             self.initial_imputer_ = SimpleImputer(
                 missing_values=self.missing_values,
                 strategy=self.initial_strategy,
+                fill_value=self.fill_value if self.initial_strategy == "constant" else None,
                 keep_empty_features=self.keep_empty_features,
             )
-            X_filled = self.initial_imputer_.fit_transform(X)
-        else:
+            X_filled = self.initial_imputer_.fit_transform(X)        else:
             X_filled = self.initial_imputer_.transform(X)
 
         valid_mask = np.flatnonzero(

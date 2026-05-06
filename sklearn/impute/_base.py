@@ -84,16 +84,15 @@ class _BaseImputer(TransformerMixin, BaseEstimator):
     }
 
     def __init__(
-        self, *, missing_values=np.nan, add_indicator=False, keep_empty_features=False
+        self, *, missing_values=np.nan, add_indicator=False, keep_empty_features=False, fill_value=None
     ):
         self.missing_values = missing_values
         self.add_indicator = add_indicator
         self.keep_empty_features = keep_empty_features
-
+        print(f"Initialized _BaseImputer with fill_value={self.fill_value}")
     def _fit_indicator(self, X):
         """Fit a MissingIndicator."""
-        if self.add_indicator:
-            self.indicator_ = MissingIndicator(
+        if self.add_indicator:            self.indicator_ = MissingIndicator(
                 missing_values=self.missing_values, error_on_new=False
             )
             self.indicator_._fit(X, precomputed=True)

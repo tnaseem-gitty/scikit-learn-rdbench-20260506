@@ -1943,6 +1943,11 @@ def _aggregate_score_dicts(scores):
     {'a': array([1, 2, 3, 10]),
      'b': array([10, 2, 3, 10])}
     """
+    # Check if scores is empty to avoid IndexError when accessing scores[0]
+    # This can happen in edge cases, e.g., when using custom CV splitters
+    # that might produce empty splits for certain datasets
+    if not scores:
+        return {}
     return {
         key: np.asarray([score[key] for score in scores])
         if isinstance(scores[0][key], numbers.Number)

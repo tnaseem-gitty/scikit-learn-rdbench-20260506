@@ -1,0 +1,13 @@
+Fix IndexError in _aggregate_score_dicts when scores list is empty
+
+This PR addresses an issue where _aggregate_score_dicts would raise an IndexError
+when given an empty list of scores. This could happen in edge cases, for example
+when using custom CV splitters that might produce empty splits for certain datasets.
+
+Changes made:
+- Added a check at the beginning of _aggregate_score_dicts to return an empty
+  dictionary if the input scores list is empty.
+- Added a comment explaining the reason for this check.
+
+This fix ensures that the function behaves gracefully in edge cases and prevents
+unexpected errors in downstream code.

@@ -250,12 +250,11 @@ class HuberRegressor(LinearModel, RegressorMixin, BaseEstimator):
         -------
         self : object
         """
-        X, y = check_X_y(
-            X, y, copy=False, accept_sparse=['csr'], y_numeric=True)
+        X = X.astype(float) if X.dtype == bool else X
+        X, y = check_X_y(X, y, copy=False, accept_sparse=['csr'], y_numeric=True)
         if sample_weight is not None:
             sample_weight = np.array(sample_weight)
-            check_consistent_length(y, sample_weight)
-        else:
+            check_consistent_length(y, sample_weight)        else:
             sample_weight = np.ones_like(y)
 
         if self.epsilon < 1.0:

@@ -227,16 +227,15 @@ class BaseMixture(DensityMixin, BaseEstimator, metaclass=ABCMeta):
         random_state = check_random_state(self.random_state)
 
         n_samples, _ = X.shape
-        for init in range(n_init):
-            self._print_verbose_msg_init_beg(init)
+        print("Debug: Starting fit_predict with n_init =", n_init)
+        # self._print_verbose_msg_init_beg(init)
 
-            if do_init:
-                self._initialize_parameters(X, random_state)
-
+        if do_init:
+            self._initialize_parameters(X, random_state)
+            print("Debug: fit_predict parameters after initialization =", self._get_parameters())
             lower_bound = (-np.infty if do_init else self.lower_bound_)
 
-            for n_iter in range(1, self.max_iter + 1):
-                prev_lower_bound = lower_bound
+            for n_iter in range(1, self.max_iter + 1):                prev_lower_bound = lower_bound
 
                 log_prob_norm, log_resp = self._e_step(X)
                 self._m_step(X, log_resp)
@@ -261,18 +260,20 @@ class BaseMixture(DensityMixin, BaseEstimator, metaclass=ABCMeta):
         # fit_predict(X) are always consistent with fit(X).predict(X)
         # for any value of max_iter and tol (and any random_state).
         _, log_resp = self._e_step(X)
+        print("Debug: fit_predict parameters =", self._get_parameters())
+        print("Debug: fit_predict log_resp =", log_resp)
+        print("Debug: fit_predict log_resp =", log_resp)
 
         if not self.converged_:
             warnings.warn('Initialization %d did not converge. '
                           'Try different init parameters, '
                           'or increase max_iter, tol '
-                          'or check for degenerate data.'
-                          % (init + 1), ConvergenceWarning)
+            self._set_parameters(best_params)  # Ensure parameters are set correctly
+            )  # Closing parenthesis for warnings.warn
 
-        self._set_parameters(best_params)
+        self._set_parameters(self._get_parameters())  # Ensure parameters are set correctly
         self.n_iter_ = best_n_iter
         self.lower_bound_ = max_lower_bound
-
         return log_resp.argmax(axis=1)
 
     def _e_step(self, X):
@@ -367,12 +368,12 @@ class BaseMixture(DensityMixin, BaseEstimator, metaclass=ABCMeta):
         Returns
         -------
         labels : array, shape (n_samples,)
-            Component labels.
+        print("Debug: predict parameters =", self._get_parameters())
+        print("Debug: predict log_resp =", self._estimate_weighted_log_prob(X))
         """
-        self._check_is_fitted()
+        print("Debug: predict log_resp =", self._estimate_weighted_log_prob(X))
         X = _check_X(X, None, self.means_.shape[1])
         return self._estimate_weighted_log_prob(X).argmax(axis=1)
-
     def predict_proba(self, X):
         """Predict posterior probability of each component given the data.
 

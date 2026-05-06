@@ -12,9 +12,9 @@ def _wrap_in_pandas_container(
     *,
     columns,
     index=None,
+    dtypes=None,
 ):
     """Create a Pandas DataFrame.
-
     If `data_to_wrap` is a DataFrame, then the `columns` and `index` will be changed
     inplace. If `data_to_wrap` is a ndarray, then a new DataFrame is created with
     `columns` and `index`.
@@ -36,10 +36,13 @@ def _wrap_in_pandas_container(
     index : array-like, default=None
         Index for data.
 
+    dtypes : dict, default=None
+        Dictionary of column names and their respective dtypes to cast the
+        DataFrame columns to.
+
     Returns
     -------
-    dataframe : DataFrame
-        Container with column names or unchanged `output`.
+    dataframe : DataFrame        Container with column names or unchanged `output`.
     """
     if issparse(data_to_wrap):
         raise ValueError("Pandas output does not support sparse data.")
@@ -57,13 +60,17 @@ def _wrap_in_pandas_container(
             data_to_wrap.columns = columns
         if index is not None:
             data_to_wrap.index = index
+        if dtypes is not None:
+            data_to_wrap = data_to_wrap.astype(dtypes)
         return data_to_wrap
 
-    return pd.DataFrame(data_to_wrap, index=index, columns=columns)
+    df = pd.DataFrame(data_to_wrap, index=index, columns=columns)
+    if dtypes is not None:
+        df = df.astype(dtypes)
+    return df
 
 
-def _get_output_config(method, estimator=None):
-    """Get output config based on estimator and global configuration.
+def _get_output_config(method, estimator=None):    """Get output config based on estimator and global configuration.
 
     Parameters
     ----------
@@ -127,12 +134,13 @@ def _wrap_data_with_container(method, data_to_wrap, original_input, estimator):
         return data_to_wrap
 
     # dense_config == "pandas"
+    dtypes = getattr(original_input, "dtypes", None)
     return _wrap_in_pandas_container(
         data_to_wrap=data_to_wrap,
         index=getattr(original_input, "index", None),
         columns=estimator.get_feature_names_out,
+        dtypes=dtypes,
     )
-
 
 def _wrap_method_output(f, method):
     """Wrapper used by `_SetOutputMixin` to automatically wrap methods."""

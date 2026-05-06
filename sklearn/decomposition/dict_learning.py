@@ -140,11 +140,10 @@ def _sparse_encode(X, dictionary, gram, cov=None, algorithm='lasso_lars',
         # sklearn.linear_model.coordinate_descent.enet_path has a verbosity
         # argument that we could pass in from Lasso.
         clf = Lasso(alpha=alpha, fit_intercept=False, normalize=False,
-                    precompute=gram, max_iter=max_iter, warm_start=True,
+                    precompute=gram, max_iter=self.max_iter, warm_start=True,
                     positive=positive)
 
-        if init is not None:
-            clf.coef_ = init
+        if init is not None:            clf.coef_ = init
 
         clf.fit(dictionary.T, X.T, check_input=check_input)
         new_code = clf.coef_
@@ -865,18 +864,17 @@ class SparseCodingMixin(TransformerMixin):
                                   transform_algorithm='omp',
                                   transform_n_nonzero_coefs=None,
                                   transform_alpha=None, split_sign=False,
-                                  n_jobs=None, positive_code=False):
+                                  n_jobs=None, positive_code=False, max_iter=1000):
         self.n_components = n_components
         self.transform_algorithm = transform_algorithm
-        self.transform_n_nonzero_coefs = transform_n_nonzero_coefs
-        self.transform_alpha = transform_alpha
+        self.transform_n_nonzero_coefs = transform_n_nonzero_coefs        self.transform_alpha = transform_alpha
         self.split_sign = split_sign
         self.n_jobs = n_jobs
         self.positive_code = positive_code
+        self.max_iter = max_iter
 
     def transform(self, X):
         """Encode the data as a sparse combination of the dictionary atoms.
-
         Coding method is determined by the object parameter
         `transform_algorithm`.
 
@@ -991,11 +989,10 @@ class SparseCoder(BaseEstimator, SparseCodingMixin):
 
     def __init__(self, dictionary, transform_algorithm='omp',
                  transform_n_nonzero_coefs=None, transform_alpha=None,
-                 split_sign=False, n_jobs=None, positive_code=False):
+                 split_sign=False, n_jobs=None, positive_code=False, max_iter=1000):
         self._set_sparse_coding_params(dictionary.shape[0],
                                        transform_algorithm,
-                                       transform_n_nonzero_coefs,
-                                       transform_alpha, split_sign, n_jobs,
+                                       transform_n_nonzero_coefs,                                       transform_alpha, split_sign, n_jobs,
                                        positive_code)
         self.components_ = dictionary
 

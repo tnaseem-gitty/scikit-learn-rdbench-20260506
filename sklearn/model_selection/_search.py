@@ -9,13 +9,9 @@ from __future__ import division
 #         Gael Varoquaux <gael.varoquaux@normalesup.org>
 #         Andreas Mueller <amueller@ais.uni-bonn.de>
 #         Olivier Grisel <olivier.grisel@ensta.org>
-#         Raghav RV <rvraghav93@gmail.com>
-# License: BSD 3 clause
-
 from abc import ABCMeta, abstractmethod
 from collections import Mapping, namedtuple, defaultdict, Sequence, Iterable
-from functools import partial, reduce
-from itertools import product
+from functools import partial, reducefrom itertools import product
 import operator
 import warnings
 
@@ -423,15 +419,11 @@ class BaseSearchCV(six.with_metaclass(ABCMeta, BaseEstimator,
         self.verbose = verbose
         self.pre_dispatch = pre_dispatch
         self.error_score = error_score
+        self.refit_time_ = None
         self.return_train_score = return_train_score
-
-    @property
-    def _estimator_type(self):
-        return self.estimator._estimator_type
 
     def score(self, X, y=None):
         """Returns the score on the given data, if the estimator has been refit.
-
         This uses the score defined by ``scoring`` where provided, and the
         ``best_estimator_.score`` method otherwise.
 
@@ -658,12 +650,14 @@ class BaseSearchCV(six.with_metaclass(ABCMeta, BaseEstimator,
                                   error_score=self.error_score)
           for parameters, (train, test) in product(candidate_params,
                                                    cv.split(X, y, groups)))
-
-        # if one choose to see train score, "out" will contain train score info
+        self.best_params_ = candidate_params[self.best_index_]
+        self.best_estimator_ = clone(base_estimator).set_params(**self.best_params_)
+        refit_start_time = time.time()
+        self.best_estimator_.fit(X, y, **fit_params)
+        self.refit_time_ = time.time() - refit_start_time
         if self.return_train_score:
             (train_score_dicts, test_score_dicts, test_sample_counts, fit_time,
-             score_time) = zip(*out)
-        else:
+             score_time) = zip(*out)        else:
             (test_score_dicts, test_sample_counts, fit_time,
              score_time) = zip(*out)
 
@@ -676,11 +670,11 @@ class BaseSearchCV(six.with_metaclass(ABCMeta, BaseEstimator,
         # TODO: replace by a dict in 0.21
         results = (DeprecationDict() if self.return_train_score == 'warn'
                    else {})
-
+        results = (DeprecationDict() if self.return_train_score == 'warn'
+                   else {})
         def _store(key_name, array, weights=None, splits=False, rank=False):
             """A small helper to store the scores/times to the cv_results_"""
-            # When iterated first by splits, then by parameters
-            # We want `array` to have `n_candidates` rows and `n_splits` cols.
+            # When iterated first by splits, then by parameters            # We want `array` to have `n_candidates` rows and `n_splits` cols.
             array = np.array(array, dtype=np.float64).reshape(n_candidates,
                                                               n_splits)
             if splits:
@@ -760,9 +754,22 @@ class BaseSearchCV(six.with_metaclass(ABCMeta, BaseEstimator,
         if self.refit or not self.multimetric_:
             self.best_index_ = results["rank_test_%s" % refit_metric].argmin()
             self.best_params_ = candidate_params[self.best_index_]
+            self.best_estimator_ = clone(base_estimator).set_params(**self.best_params_)
+            refit_start_time = time.time()
+            self.best_estimator_.fit(X, y, **fit_params)
+            self.refit_time_ = time.time() - refit_start_time
+            self.best_params_ = candidate_params[self.best_index_]
+            self.best_estimator_ = clone(base_estimator).set_params(**self.best_params_)
+            refit_start_time = time.time()
+            self.best_estimator_.fit(X, y, **fit_params)
+            self.refit_time_ = time.time() - refit_start_time
+            self.best_params_ = candidate_params[self.best_index_]
+            self.best_estimator_ = clone(base_estimator).set_params(**self.best_params_)
+            refit_start_time = time.time()
+            self.best_estimator_.fit(X, y, **fit_params)
+            self.refit_time_ = time.time() - refit_start_time
             self.best_score_ = results["mean_test_%s" % refit_metric][
                 self.best_index_]
-
         if self.refit:
             self.best_estimator_ = clone(base_estimator).set_params(
                 **self.best_params_)

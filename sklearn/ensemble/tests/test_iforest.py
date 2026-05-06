@@ -359,3 +359,32 @@ def test_iforest_chunks_works2(
 ):
     test_iforest_works(contamination)
     assert mocked_get_chunk.call_count == n_predict_calls
+@pytest.mark.filterwarnings('ignore:default contamination')
+@pytest.mark.filterwarnings('ignore:behaviour="old"')
+def test_iforest_warm_start():
+    """Test warm_start functionality of IsolationForest."""
+    X = iris.data
+    
+    # Train an initial forest
+    clf = IsolationForest(n_estimators=10, random_state=1, warm_start=True)
+    clf.fit(X)
+    initial_estimators = len(clf.estimators_)
+    
+    # Increase n_estimators and fit again, should add more estimators
+    clf.set_params(n_estimators=20)
+    clf.fit(X)
+    assert len(clf.estimators_) == 20
+    assert len(clf.estimators_) > initial_estimators
+    
+    # Check that the trees are different
+    assert not all(
+        tree1 is tree2
+        for tree1, tree2 in zip(clf.estimators_[:initial_estimators],
+                                clf.estimators_[initial_estimators:])
+    )
+
+    # Check that fitting with warm_start=False resets the ensemble
+    clf.set_params(warm_start=False, n_estimators=10)
+    clf.fit(X)
+    assert len(clf.estimators_) == 10
+

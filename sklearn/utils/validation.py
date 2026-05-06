@@ -592,17 +592,17 @@ def _pandas_dtype_needs_early_conversion(pd_dtype):
     # Check these early for pandas versions without extension dtypes
     from pandas.api.types import (
         is_bool_dtype,
-        is_sparse,
         is_float_dtype,
         is_integer_dtype,
     )
+    from pandas import SparseDtype
 
     if is_bool_dtype(pd_dtype):
-        # bool and extension booleans need early converstion because __array__
+        # bool and extension booleans need early conversion because __array__
         # converts mixed dtype dataframes into object dtypes
         return True
 
-    if is_sparse(pd_dtype):
+    if isinstance(pd_dtype, SparseDtype):
         # Sparse arrays will be converted later in `check_array`
         return False
 
@@ -611,7 +611,7 @@ def _pandas_dtype_needs_early_conversion(pd_dtype):
     except ImportError:
         return False
 
-    if is_sparse(pd_dtype) or not is_extension_array_dtype(pd_dtype):
+    if isinstance(pd_dtype, SparseDtype) or not is_extension_array_dtype(pd_dtype):
         # Sparse arrays will be converted later in `check_array`
         # Only handle extension arrays for integer and floats
         return False
@@ -622,7 +622,6 @@ def _pandas_dtype_needs_early_conversion(pd_dtype):
     elif is_integer_dtype(pd_dtype):
         # XXX: Warn when converting from a high integer to a float
         return True
-
     return False
 
 
@@ -762,9 +761,9 @@ def check_array(
         # throw warning if columns are sparse. If all columns are sparse, then
         # array.sparse exists and sparsity will be preserved (later).
         with suppress(ImportError):
-            from pandas.api.types import is_sparse
+            from pandas import SparseDtype
 
-            if not hasattr(array, "sparse") and array.dtypes.apply(is_sparse).any():
+            if not hasattr(array, "sparse") and array.dtypes.apply(lambda dtype: isinstance(dtype, SparseDtype)).any():
                 warnings.warn(
                     "pandas.DataFrame with sparse columns found."
                     "It will be converted to a dense numpy array."
@@ -824,9 +823,9 @@ def check_array(
     # When all dataframe columns are sparse, convert to a sparse array
     if hasattr(array, "sparse") and array.ndim > 1:
         with suppress(ImportError):
-            from pandas.api.types import is_sparse
+            from pandas import SparseDtype
 
-            if array.dtypes.apply(is_sparse).all():
+            if array.dtypes.apply(lambda dtype: isinstance(dtype, SparseDtype)).all():
                 # DataFrame.sparse only supports `to_coo`
                 array = array.sparse.to_coo()
                 if array.dtype == np.dtype("object"):

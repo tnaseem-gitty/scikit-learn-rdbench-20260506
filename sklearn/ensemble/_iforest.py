@@ -9,6 +9,10 @@ from warnings import warn
 from numbers import Integral, Real
 
 from ..tree import ExtraTreeRegressor
+try:
+    import pandas as pd
+except ImportError:
+    pd = None
 from ..tree._tree import DTYPE as tree_dtype
 from ..utils import (
     check_random_state,
@@ -289,6 +293,16 @@ class IsolationForest(OutlierMixin, BaseBagging):
         """
         self._validate_params()
         X = self._validate_data(X, accept_sparse=["csc"], dtype=tree_dtype)
+        print(f"Type of X in fit: {type(X)}")
+        if pd is not None and isinstance(X, pd.DataFrame):
+            self._feature_names = X.columns.tolist()
+            self.feature_names_in_ = np.array(self._feature_names, dtype=object)
+            print(f"Feature names stored: {self._feature_names}")
+        else:
+            self._feature_names = None
+            self.feature_names_in_ = None
+            print("No feature names stored")
+        
         if issparse(X):
             # Pre-sort indices to avoid that each individual tree of the
             # ensemble sorts the indices.
@@ -345,7 +359,11 @@ class IsolationForest(OutlierMixin, BaseBagging):
             return self
 
         # else, define offset_ wrt contamination parameter
-        self.offset_ = np.percentile(self.score_samples(X), 100.0 * self.contamination)
+        if pd is not None and self._feature_names is not None:
+            X_score = pd.DataFrame(X, columns=self._feature_names)
+        else:
+            X_score = X
+        self.offset_ = np.percentile(self.score_samples(X_score), 100.0 * self.contamination)
 
         return self
 
@@ -433,7 +451,13 @@ class IsolationForest(OutlierMixin, BaseBagging):
         check_is_fitted(self)
 
         # Check data
+        print(f"Type of X in score_samples: {type(X)}")
+        if pd is not None and isinstance(X, pd.DataFrame) and self._feature_names is not None:
+            print(f"X columns: {X.columns.tolist()}")
+            print(f"Stored feature names: {self._feature_names}")
+            X = X.reindex(columns=self._feature_names)
         X = self._validate_data(X, accept_sparse="csr", dtype=np.float32, reset=False)
+        print(f"Type of X after validation: {type(X)}")
 
         # Take the opposite of the scores as bigger is better (here less
         # abnormal)

@@ -377,23 +377,19 @@ def k_means(X, n_clusters, sample_weight=None, init='k-means++',
                 best_inertia = inertia
                 best_n_iter = n_iter_
     else:
-        # parallelisation of k-means runs
         seeds = random_state.randint(np.iinfo(np.int32).max, size=n_init)
         results = Parallel(n_jobs=n_jobs, verbose=0)(
-            delayed(kmeans_single)(X, sample_weight, n_clusters,
-                                   max_iter=max_iter, init=init,
+            delayed(kmeans_single)(X, sample_weight, n_clusters,                                   max_iter=max_iter, init=init,
                                    verbose=verbose, tol=tol,
                                    precompute_distances=precompute_distances,
                                    x_squared_norms=x_squared_norms,
-                                   # Change seed to ensure variety
-                                   random_state=seed)
+                                   random_state=check_random_state(seed))  # Ensure deterministic behavior
             for seed in seeds)
-        # Get results with the lowest inertia
-        labels, inertia, centers, n_iters = zip(*results)
+        # Sort results by inertia to ensure consistency
+        results = sorted(results, key=lambda x: x[1])
         best = np.argmin(inertia)
         best_labels = labels[best]
-        best_inertia = inertia[best]
-        best_centers = centers[best]
+        best_inertia = inertia[best]        best_centers = centers[best]
         best_n_iter = n_iters[best]
 
     if not sp.issparse(X):

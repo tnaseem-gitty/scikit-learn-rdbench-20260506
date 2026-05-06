@@ -51,6 +51,7 @@ import sys; print("Python", sys.version)
 import numpy; print("NumPy", numpy.__version__)
 import scipy; print("SciPy", scipy.__version__)
 import sklearn; print("Scikit-Learn", sklearn.__version__)
+import joblib; print("Joblib", joblib.__version__)
 -->
 
 

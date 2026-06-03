@@ -131,9 +131,12 @@ class Pipeline(_BaseComposition):
         self._validate_steps()
         self.memory = memory
 
+    def __len__(self):
+        """Returns the length of the Pipeline"""
+        return len(self.steps)
+
     def get_params(self, deep=True):
         """Get parameters for this estimator.
-
         Parameters
         ----------
         deep : boolean, optional
